@@ -31,9 +31,9 @@ export function Nav({ searchIndex }: { searchIndex: SearchItem[] }) {
             <Image
               src="/Element72logo.png"
               alt="Element72"
-              width={120}
-              height={40}
-              className="h-8 w-auto object-contain"
+              width={346}
+              height={37}
+              className="h-7 w-auto object-contain"
               priority
             />
           </Link>
