@@ -33,7 +33,7 @@ export function Nav({ searchIndex }: { searchIndex: SearchItem[] }) {
               alt="Element72"
               width={346}
               height={37}
-              className="h-7 w-auto object-contain"
+              className="h-6 w-auto max-w-[140px] object-contain md:h-7 md:max-w-none"
               priority
             />
           </Link>
