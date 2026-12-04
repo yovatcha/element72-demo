@@ -8,12 +8,11 @@ import { Footer } from "@/components/footer";
 import { CartDrawer } from "@/components/cart-drawer";
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
+import { SITE_URL } from "@/lib/site";
 import { getProducts } from "@/lib/commerce";
 import type { SearchItem } from "@/lib/commerce";
 
 const geist = Geist({subsets:['latin'],variable:'--font-geist'});
-
-export const SITE_URL = "https://element72.example";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { getAllSlugs, getCategories } from "@/lib/commerce";
 import { ACTIVITIES, brandSlug } from "@/lib/catalog";
 import { getBrands } from "@/lib/commerce";
-import { SITE_URL } from "./layout";
+import { SITE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [slugs, categories] = await Promise.all([getAllSlugs(), getCategories()]);

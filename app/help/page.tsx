@@ -1,3 +1,34 @@
-import Link from 'next/link';
-export const metadata={title:'Help & buying guides'};
-export default function Help(){return <div className="wrap max-w-4xl py-14"><p className="mb-4 text-xs uppercase tracking-widest text-olive">A little help goes a long way</p><h1 className="mb-12 text-5xl">Good questions.</h1>{[['Choose your size','Sizing varies by brand and style. Check the original product listing for its size chart, or visit a store to try your fit.'],['Choose gear by activity','Start with where you are going. Explore Camping, Hiking & Trail, Travel & City, Water & Beach, or Cycling & Commute.'],['About this storefront','This is a concept with a selected sample catalog. Prices reflect catalog references; size options, availability, shipping and checkout are demonstrations. No orders, payments or notification requests are sent.']].map(([q,a])=><details key={q} className="border-t py-6"><summary className="text-xl">{q}</summary><p className="mt-4 max-w-xl text-sm leading-7 text-muted">{a}</p></details>)}<div className="mt-10 grid gap-5 sm:grid-cols-2">{[['Ordering','how-to-order'],['Shipping & tracking','tracking'],['Warranty & returns','product-warranty'],['FAQs','faqs']].map(([name,path])=><a key={path} className="border-b py-4 text-sm" href={`https://www.element72.co.th/${path}`}>{name} · Official website ↗</a>)}</div><Link className="mt-10 inline-block underline underline-offset-8" href="/stores">Get help in store ↗</Link></div>}
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PageContainer } from "@/components/layout/page-container";
+import { PageHeader } from "@/components/layout/page-header";
+import { HELP_LINKS, HELP_TOPICS } from "@/data/help";
+
+export const metadata: Metadata = { title: "Help & buying guides" };
+
+export default function HelpPage() {
+  return (
+    <PageContainer className="max-w-4xl">
+      <PageHeader eyebrow="A little help goes a long way" title="Good questions." />
+
+      {HELP_TOPICS.map(({ question, answer }) => (
+        <details key={question} className="border-t py-6">
+          <summary className="text-xl">{question}</summary>
+          <p className="mt-4 max-w-xl text-sm leading-7 text-muted">{answer}</p>
+        </details>
+      ))}
+
+      <div className="mt-10 grid gap-5 sm:grid-cols-2">
+        {HELP_LINKS.map(({ name, href }) => (
+          <a key={href} className="border-b py-4 text-sm" href={href}>
+            {name} · Official website ↗
+          </a>
+        ))}
+      </div>
+
+      <Link className="mt-10 inline-block underline underline-offset-8" href="/stores">
+        Get help in store ↗
+      </Link>
+    </PageContainer>
+  );
+}
