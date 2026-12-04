@@ -6,10 +6,10 @@
 
 @theme {
   /* surfaces — neutral grayscale */
-  --color-paper: #f4f4f4;
-  --color-paper-2: #e8e8e8;
+  --color-paper: #f6f5f0;
+  --color-paper-2: #eeede7;
   --color-paper-3: #dcdcdc;
-  --color-cream: #fafafa;
+  --color-cream: #fffefa;
 
   /* ink */
   --color-ink: #141414;
@@ -17,13 +17,17 @@
   --color-muted: #6e6e6e;
 
   /* deep surfaces (was greens) */
-  --color-olive: #2a2a2a;
+  --color-olive: #626b48;
   --color-olive-deep: #1a1a1a;
 
   /* accents — monochrome (primary CTA = black) */
-  --color-rust: #141414;
-  --color-rust-deep: #000000;
+  --color-rust: #626b48;
+  --color-rust-deep: #24281d;
   --color-sand: #c4c4c4;
+
+  /* label tracking — plain caps labels vs. hang-tag descriptors */
+  --tracking-label: 0.16em;
+  --tracking-tag: 0.2em;
 
   /* signature easing — used on every transition */
   --ease-brand: cubic-bezier(0.32, 0.72, 0, 1);
@@ -31,8 +35,8 @@
 
 /* Map next/font CSS variables onto Tailwind's font namespace */
 @theme inline {
-  --font-display: var(--font-clash);
-  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-geist);
+  --font-sans: var(--font-geist);
   --font-heading: var(--font-clash);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -132,7 +136,7 @@
     font-family: var(--font-sans), system-ui, sans-serif;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
     @apply bg-background text-foreground;
   }
   h1,
@@ -245,3 +249,126 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 }
+/* Editorial storefront: flat surfaces and stable page offsets. */
+.site-header ~ main > .wrap { padding-top: 48px; }
+a, button, summary, input, select { touch-action: manipulation; }
+button, summary, select { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-olive); outline-offset: 5px; }
+button:active { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) {
+ *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+html { overflow-x: clip; }
+body { min-width: 0; width: 100%; }
+
+/* Shared interaction timing. No layout properties are animated. */
+:root {
+  --ease-hover: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-fast: 240ms;
+  --motion-hover: 380ms;
+  --motion-image: 650ms;
+}
+:where(a, button, summary, input, select, textarea, [role="option"]) {
+  transition-property: color, background-color, border-color, opacity, transform, translate, scale, box-shadow, text-decoration-color;
+  transition-duration: var(--motion-hover);
+  transition-timing-function: var(--ease-hover);
+}
+:where(button:disabled, a[aria-disabled="true"]) { cursor: not-allowed; }
+:where(a, button) > svg {
+  transition: transform var(--motion-hover) var(--ease-hover);
+}
+.site-header nav a { position: relative; }
+.site-header nav a::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 10px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--motion-hover) var(--ease-hover);
+}
+.product-tile { transition: translate var(--motion-hover) var(--ease-hover); }
+.product-tile img, main a.group img {
+  transition: transform var(--motion-image) var(--ease-hover), opacity var(--motion-hover) var(--ease-hover);
+}
+:where(input, select, textarea):focus-visible { border-color: var(--color-olive); }
+@media (hover: hover) and (pointer: fine) {
+  .site-header nav a:hover::after,
+  .site-header nav a:focus-visible::after { transform: scaleX(1); }
+  .site-header button:hover:not(:disabled) { color: var(--color-olive); }
+  .site-header button:hover > svg { transform: scale(1.08); }
+  #mega-menu a:hover { color: var(--color-olive); translate: 3px 0; }
+  .motion-button:hover:not(:disabled) { translate: 0 -2px; }
+  .product-tile:hover { translate: 0 -3px; }
+  .product-tile:hover img { transform: scale(1.04); }
+  main a.border-t:hover { color: var(--color-olive); translate: 3px 0; }
+  footer a:hover { color: var(--color-cream); }
+  footer a:hover:not(:first-child) { translate: 2px 0; }
+  summary:hover { color: var(--color-olive); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .product-tile:hover, .motion-button:hover, #mega-menu a:hover,
+  main a.border-t:hover, footer a:hover { translate: none; }
+  .product-tile:hover img, main a.group:hover img,
+  .site-header button:hover > svg { transform: none; }
+}
+
+/* Campaign header overlays only the home hero; internal pages keep their offset. */
+.site-header {
+  transition: background-color var(--motion-hover) var(--ease-hover), color var(--motion-hover) var(--ease-hover);
+}
+.site-header .nav-logo { transition: filter var(--motion-hover) var(--ease-hover); }
+.site-header[data-transparent="true"] .nav-logo { filter: brightness(0) invert(1); }
+.site-header[data-transparent="true"] .main-nav { border-color: rgb(255 255 255 / .18); }
+.site-header[data-transparent="true"] button:hover:not(:disabled) { color: var(--color-cream); }
+.site-header[data-transparent="true"] :focus-visible,
+.campaign-hero :focus-visible { outline-color: var(--color-cream); }
+.campaign-link { text-underline-offset: 8px; text-decoration: underline transparent; }
+@media (hover: hover) and (pointer: fine) {
+ .campaign-link:hover { text-decoration-color: currentColor; }
+ .campaign-link:hover svg { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+ .campaign-link:hover svg { transform: none; }
+}
+
+.campaign-slide { transition: opacity 2800ms cubic-bezier(.45, 0, .55, 1); }
+@media (prefers-reduced-motion: reduce) {
+ .campaign-slide { transition: none; }
+}
+
+/* A short sticky stage gives the campaign title room for scroll parallax. */
+.campaign-scroll-stage { min-height: 140dvh; }
+.campaign-sticky-scene { height: 100dvh; }
+@media (prefers-reduced-motion: reduce) {
+ .campaign-scroll-stage { min-height: 100dvh; }
+ .campaign-sticky-scene { position: relative; height: auto; }
+}
+
+/* Loading surfaces share the storefront palette and never change layout size. */
+.loading-surface { position: relative; overflow: hidden; background: var(--color-paper-2); }
+.loading-surface::after {
+ content: ""; position: absolute; inset: 0; pointer-events: none;
+ background: linear-gradient(90deg, transparent, rgb(255 255 255 / .6), transparent);
+ animation: loading-sweep 1.8s ease-in-out infinite;
+}
+@keyframes loading-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.brand-splash { transition: opacity 300ms var(--ease-hover); animation: splash-failsafe 5s steps(1, end) forwards; }
+.brand-splash-leaving { opacity: 0; }
+@keyframes splash-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+@media (prefers-reduced-motion: reduce) {
+ .loading-surface::after { animation: none; }
+ /* Keep the CSS escape hatch even if JavaScript never hydrates. */
+ .brand-splash { animation: splash-failsafe 5s steps(1, end) forwards !important; transition: none; }
+}
+
+#storefront:has([data-page-loading]) .site-header { background: var(--color-paper); color: var(--color-ink); }
+#storefront:has([data-page-loading]) .site-header .nav-logo { filter: none; }

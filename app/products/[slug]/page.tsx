@@ -39,9 +39,9 @@ export async function generateMetadata({
 }
 
 const FEATURES = [
-  [TruckIcon, "Free standard shipping on orders over ฿1,500 — delivered nationwide in 2–4 days."],
-  [ShieldIcon, "Authorised retailer. 100% authentic with full manufacturer warranty."],
-  [LeafIcon, "Earn reward points on every order, redeemable on your next purchase."],
+ [TruckIcon, "Shipping options and prices shown at demo checkout are illustrative."],
+ [ShieldIcon, "Check the official website for current warranty and return terms."],
+ [LeafIcon, "Visit a store for help choosing your size and fit."],
 ] as const;
 
 export default async function ProductPage({ params }: { params: Params }) {
@@ -63,7 +63,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       url: `${SITE_URL}/products/${product.slug}`,
       priceCurrency: "THB",
       price: product.price,
-      availability: "https://schema.org/InStock",
+      
     },
   };
   const breadcrumbLd = {
@@ -116,8 +116,8 @@ export default async function ProductPage({ params }: { params: Params }) {
 
         {/* Info */}
         <Reveal>
-          <div className="text-xs font-semibold uppercase tracking-[0.16em] text-rust">
-            {product.brand}
+          <div className="text-xs font-semibold uppercase tracking-label text-rust">
+            <Link href={`/brands/${product.brand.toLowerCase().replace(/[^a-z0-9]+/g,"-")}`}>{product.brand} ↗</Link>
           </div>
           <h1 className="my-[14px] text-[clamp(2rem,3.5vw,2.9rem)]">{product.name}</h1>
           <Price
@@ -128,6 +128,8 @@ export default async function ProductPage({ params }: { params: Params }) {
           />
 
           <ProductBuyBox product={product} />
+          {product.sourceUrl && <a className="text-xs underline" href={product.sourceUrl}>Original product listing ↗</a>}
+          <p className="mt-3 text-xs text-muted">Concept catalog · Sizes and availability are demonstration data.</p>
 
           <p className="mt-6 text-[15px] leading-[1.7] text-ink-soft">{product.desc}</p>
 

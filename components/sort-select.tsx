@@ -1,5 +1,6 @@
 "use client";
 
+import { useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { SortOption } from "@/lib/commerce/types";
 import {
@@ -17,6 +18,7 @@ const OPTIONS: { value: SortOption; label: string }[] = [
 ];
 
 export function SortSelect({ sort }: { sort: SortOption }) {
+  const [pending, startTransition] = useTransition();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -25,10 +27,12 @@ export function SortSelect({ sort }: { sort: SortOption }) {
     if (value === "featured") next.delete("sort");
     else next.set("sort", value);
     const qs = next.toString();
-    router.push(qs ? `/shop?${qs}` : "/shop", { scroll: false });
+    startTransition(() => router.push(qs ? `/shop?${qs}` : "/shop", { scroll: false }));
   }
 
   return (
+    <div className="flex items-center gap-3" aria-busy={pending}>
+    <span role="status" className="text-xs text-muted">{pending ? "Sorting…" : ""}</span>
     <Select value={sort} onValueChange={onChange}>
       <SelectTrigger
         aria-label="Sort products"
@@ -53,5 +57,6 @@ export function SortSelect({ sort }: { sort: SortOption }) {
         ))}
       </SelectContent>
     </Select>
+    </div>
   );
 }

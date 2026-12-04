@@ -1,13 +1,10 @@
+import curated from "./curated-products.json";
 import type { Product } from "@/lib/commerce/types";
-
-// Element72 product-image CDN (allow-listed in next.config images.remotePatterns)
-const IMG =
-  "https://www.element72.co.th/pub/media/catalog/product/cache/e1692c1ffa6d61f0384463a89eeff8cb";
 
 // Locally-hosted product imagery under /public (no remotePatterns needed)
 const LOCAL = "/products/element72";
 
-export const PRODUCTS: Product[] = [
+const BASE_PRODUCTS: Product[] = [
   {
     id: 1,
     slug: "keen-shanti-arts-esow-ginza",
@@ -15,7 +12,7 @@ export const PRODUCTS: Product[] = [
     brand: "KEEN",
     cat: "Footwear",
     price: 3250,
-    img: IMG + "/m/e/messageimage_1776393541714.jpg",
+    img: "/products/curated/messageimage_1776393541714.jpg",
     badge: "New",
     colors: ["Multi Print"],
     sizes: ["US7", "US8", "US9", "US10", "US11"],
@@ -28,7 +25,7 @@ export const PRODUCTS: Product[] = [
     brand: "YETI",
     cat: "Drinkware",
     price: 1950,
-    img: IMG + "/y/e/yeti_whsl_studio_drinkware_silo_40oz_straw_navy_1_.jpg",
+    img: "/products/curated/yeti_whsl_studio_drinkware_silo_40oz_straw_navy_1_.jpg",
     colors: ["Navy", "Charcoal", "White"],
     sizes: ["One Size"],
     desc: "Double-wall vacuum insulation keeps 40 oz ice-cold all day. The straw cap and chug spout fit most cup holders — built for the commute and the campsite alike.",
@@ -40,7 +37,7 @@ export const PRODUCTS: Product[] = [
     brand: "Gramicci",
     cat: "Clothing",
     price: 3250,
-    img: IMG + "/g/6/g6sm-p033_jadegreen_product_1_1.jpg",
+    img: "/products/curated/g6sm-p033_jadegreen_product_1_1.jpg",
     badge: "New",
     colors: ["Jade Green", "Black", "Khaki"],
     sizes: ["S", "M", "L", "XL"],
@@ -74,7 +71,7 @@ export const PRODUCTS: Product[] = [
     brand: "KEEN",
     cat: "Footwear",
     price: 4250,
-    img: IMG + "/m/-/m-1031741_1_.jpg",
+    img: "/products/curated/m-1031741_1_.jpg",
     colors: ["Abbey Stone", "Black"],
     sizes: ["US7", "US8", "US9", "US10", "US11"],
     desc: "A next-generation hybrid sandal engineered for serious water terrain. Luftcell PU midsole for all-day cushioning and a multi-directional lug outsole for grip on slick rock.",
@@ -86,7 +83,7 @@ export const PRODUCTS: Product[] = [
     brand: "Snow Peak",
     cat: "Accessories",
     price: 1850,
-    img: IMG + "/p/e/peak_snow_graphic_cap_black_f_2_.jpg",
+    img: "/products/curated/peak_snow_graphic_cap_black_f_2_.jpg",
     colors: ["Black", "Olive"],
     sizes: ["One Size"],
     desc: "A six-panel cap in heavyweight cotton twill with embroidered Snow Peak graphics. Adjustable strap-back and a structured crown that holds its shape season after season.",
@@ -98,7 +95,7 @@ export const PRODUCTS: Product[] = [
     brand: "NEMO Equipment",
     cat: "Outdoor Gear",
     price: 5950,
-    img: IMG + "/m/o/moonlite_reclining_camp_chair_black_pearl_1.jpg",
+    img: "/products/curated/moonlite_reclining_camp_chair_black_pearl_1.jpg",
     colors: ["Black Pearl"],
     sizes: ["One Size"],
     desc: "A backcountry recliner that packs down small. Adjustable recline lets you lean back and watch the stars, while the suspended seat keeps you comfortable on any terrain.",
@@ -110,7 +107,7 @@ export const PRODUCTS: Product[] = [
     brand: "NANGA",
     cat: "Clothing",
     price: 1900,
-    img: IMG + "/m/t/mt-logo-tee_wht.jpg",
+    img: "/products/curated/mt-logo-tee_wht.jpg",
     colors: ["White", "Black", "Sand"],
     sizes: ["S", "M", "L", "XL"],
     desc: "A heavyweight tee in recycled eco-hybrid cotton with a mountain logo print. Soft hand-feel, durable build, and a relaxed fit made for everyday layering.",
@@ -177,3 +174,12 @@ export const BRANDS = [
 
 // Extra brand names used only in the home-page marquee
 export const MARQUEE_BRANDS = ["Houdini", "Goal Zero", "BioLite", "Kelty", "Chrome"];
+
+export const PRODUCTS: Product[] = BASE_PRODUCTS.map<Product>(p => ({
+ ...p,
+ unavailableSizes: p.id===5?[p.sizes[p.sizes.length-1]]:[],
+ audiences: p.name.startsWith("Men's") ? ['Men'] : ['Men','Women'],
+ subcategory: p.cat==='Footwear'?'Sandals':p.cat==='Clothing'?(p.name.includes('Jacket')?'Outerwear':p.name.includes('Short')?'Pants & Shorts':'Tops'):p.cat==='Outdoor Gear'?'Camp Furniture':p.cat==='Drinkware'?'Bottles':p.cat,
+ activities: p.cat==='Outdoor Gear'?['camping']:p.cat==='Footwear'?['water-beach','travel-city']:p.cat==='Bags'?['travel-city','cycling-commute']:p.cat==='Drinkware'?['camping','travel-city','water-beach']:['travel-city','camping'],
+ collections: p.badge==='New'?['new']:[],
+})).concat(curated as Product[]);

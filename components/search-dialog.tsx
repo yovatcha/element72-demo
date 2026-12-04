@@ -166,7 +166,7 @@ export function SearchDialog({
                       />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-rust">
+                      <span className="block text-[11px] font-semibold uppercase tracking-label text-rust">
                         {it.brand}
                       </span>
                       <span className="block truncate text-[15px] font-semibold text-ink">

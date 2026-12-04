@@ -1,4 +1,5 @@
-import { PRODUCTS } from "@/data/products";
+import { matchesProduct } from "@/lib/catalog";
+import { PRODUCTS, CATEGORIES, MARQUEE_BRANDS } from "@/data/products";
 import type { Product, ProductQuery } from "./types";
 
 // Mock implementation of the commerce backend. To go live, the public API in
@@ -6,18 +7,8 @@ import type { Product, ProductQuery } from "./types";
 // (and the UI) stay untouched.
 
 function filterAndSort(query: ProductQuery = {}): Product[] {
-  const { cat = "All", brands = [], sort = "featured", q = "" } = query;
-  const term = q.trim().toLowerCase();
-
-  let list = PRODUCTS.filter((p) => {
-    const matchesCat =
-      cat === "All" ? true : cat === "Sale" ? !!p.oldPrice : p.cat === cat;
-    const matchesBrand = brands.length ? brands.includes(p.brand) : true;
-    const matchesTerm = term
-      ? `${p.name} ${p.brand} ${p.cat}`.toLowerCase().includes(term)
-      : true;
-    return matchesCat && matchesBrand && matchesTerm;
-  });
+  const sort = query.sort ?? 'featured';
+  let list = PRODUCTS.filter(p => matchesProduct(p,query));
 
   if (sort === "low") list = [...list].sort((a, b) => a.price - b.price);
   if (sort === "high") list = [...list].sort((a, b) => b.price - a.price);
@@ -50,4 +41,18 @@ export async function getRelatedProducts(
 
 export async function getAllSlugs(): Promise<string[]> {
   return PRODUCTS.map((p) => p.slug);
+}
+
+// Storefront category list, including the "All" pseudo-category.
+export async function getCategories(): Promise<string[]> {
+  return [...CATEGORIES];
+}
+
+export async function getBrands(): Promise<string[]> {
+  return [...new Set(PRODUCTS.map(p=>p.brand))].sort();
+}
+
+// Extra brand names shown only in the home-page marquee.
+export async function getMarqueeBrands(): Promise<string[]> {
+  return MARQUEE_BRANDS;
 }

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 export function ProductBuyBox({ product }: { product: Product }) {
   const [color, setColor] = useState(product.colors[0]);
   const [size, setSize] = useState(product.sizes[0]);
+  const [notify, setNotify] = useState(false);
   const [qty, setQty] = useState(1);
   const add = useCart((s) => s.add);
   const openDrawer = useCart((s) => s.openDrawer);
@@ -19,15 +20,20 @@ export function ProductBuyBox({ product }: { product: Product }) {
     openDrawer();
   };
 
+  const unavailable = product.unavailableSizes?.includes(size);
   return (
     <div>
-      <div className="mb-3 mt-[30px] text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+      <details className="mt-5 border-y py-4 text-sm"><summary>Size & fit guide</summary><p className="mt-3 text-muted">Sizing varies by model. Use the original product listing for the correct brand chart, or try your fit in store. These options demonstrate the selection flow.</p></details>
+      <p className="mt-4 text-xs text-olive" aria-live="polite">{unavailable ? 'Unavailable — demo inventory' : 'Available to add — demo inventory'}</p>
+      {notify && <div className="my-4 border p-4"><form onSubmit={e=>{e.preventDefault();setNotify(false);}}><label className="flex flex-col gap-2 text-sm">Email address<input type="email" required className="border p-3" /></label><p className="my-3 text-xs text-muted">Preview only. Your email will not be stored or sent.</p><button type="submit" className="underline">Close preview</button></form></div>}
+      <div className="mb-3 mt-[30px] text-xs font-semibold uppercase tracking-label text-muted">
         Color — {color}
       </div>
       <div className="flex flex-wrap gap-2.5">
         {product.colors.map((c) => (
           <button
             key={c}
+            aria-pressed={color===c}
             onClick={() => setColor(c)}
             className={`rounded-full border px-[18px] py-2.5 text-[13.5px] font-medium transition-all duration-[350ms] ease-brand ${
               color === c
@@ -40,13 +46,14 @@ export function ProductBuyBox({ product }: { product: Product }) {
         ))}
       </div>
 
-      <div className="mb-3 mt-[30px] text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+      <div className="mb-3 mt-[30px] text-xs font-semibold uppercase tracking-label text-muted">
         Size
       </div>
       <div className="flex flex-wrap gap-2.5">
         {product.sizes.map((s) => (
           <button
             key={s}
+            aria-pressed={size===s}
             onClick={() => setSize(s)}
             className={`min-w-[54px] rounded-[13px] border px-2 py-[13px] text-center text-sm font-semibold transition-all duration-[350ms] ease-brand ${
               size === s
@@ -81,10 +88,10 @@ export function ProductBuyBox({ product }: { product: Product }) {
           variant="rust"
           size="lg"
           withArrow
-          onClick={handleAdd}
+          onClick={unavailable ? () => setNotify(true) : handleAdd}
           className="flex-1 justify-center"
         >
-          Add to Cart · {baht(product.price * qty)}
+          {unavailable ? "Notify me — demo" : `Add to Cart · ${baht(product.price * qty)}`}
         </Button>
       </div>
     </div>

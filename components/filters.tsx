@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { CATEGORIES, BRANDS } from "@/data/products";
 import { cn } from "@/lib/utils";
 import { SlidersIcon } from "@/components/icons";
 import {
@@ -121,21 +120,31 @@ function BrandRow({
 /* ------------------------------- desktop rail -------------------------------- */
 
 // Sticky sidebar — desktop only. Mobile uses <CategoryChips/> + <FilterSheet/>.
-export function Filters({ cat, brands }: { cat: string; brands: string[] }) {
+export function Filters({
+  cat,
+  brands,
+  categories,
+  allBrands,
+}: {
+  cat: string;
+  brands: string[];
+  categories: string[];
+  allBrands: string[];
+}) {
   const { setCategory, toggleBrand } = useFilterParams();
 
   return (
     <aside className="hidden lg:sticky lg:top-[110px] lg:flex lg:flex-col lg:gap-y-8">
       <div className="min-w-[160px]">
-        <h4 className="mb-4 text-xs uppercase tracking-[0.16em] text-muted">Category</h4>
-        {CATEGORIES.map((c) => (
+        <h4 className="mb-4 text-xs uppercase tracking-label text-muted">Category</h4>
+        {categories.map((c) => (
           <CategoryRow key={c} label={c} active={cat === c} onClick={() => setCategory(c)} />
         ))}
       </div>
 
       <div className="min-w-[160px]">
-        <h4 className="mb-4 text-xs uppercase tracking-[0.16em] text-muted">Brand</h4>
-        {BRANDS.map((b) => (
+        <h4 className="mb-4 text-xs uppercase tracking-label text-muted">Brand</h4>
+        {allBrands.map((b) => (
           <BrandRow
             key={b}
             label={b}
@@ -152,7 +161,13 @@ export function Filters({ cat, brands }: { cat: string; brands: string[] }) {
 
 // Horizontal scroll chip rail for category — the most common mobile action.
 // Bleeds to the screen edges (`-mx-6 px-6` cancels the .wrap padding).
-export function CategoryChips({ cat }: { cat: string }) {
+export function CategoryChips({
+  cat,
+  categories,
+}: {
+  cat: string;
+  categories: string[];
+}) {
   const { setCategory } = useFilterParams();
 
   return (
@@ -161,7 +176,7 @@ export function CategoryChips({ cat }: { cat: string }) {
       aria-label="Filter by category"
       className="-mx-6 mb-7 flex gap-2.5 overflow-x-auto px-6 pb-1 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
-      {CATEGORIES.map((c) => {
+      {categories.map((c) => {
         const active = cat === c;
         return (
           <button
@@ -188,9 +203,11 @@ export function CategoryChips({ cat }: { cat: string }) {
 // "Filters" pill (with active-brand badge) opening a bottom sheet of brands.
 export function FilterSheet({
   brands,
+  allBrands,
   count,
 }: {
   brands: string[];
+  allBrands: string[];
   count: number;
 }) {
   const { toggleBrand, clearBrands } = useFilterParams();
@@ -222,9 +239,9 @@ export function FilterSheet({
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-5 pb-5">
-          <h4 className="mb-3 text-xs uppercase tracking-[0.16em] text-muted">Brand</h4>
+          <h4 className="mb-3 text-xs uppercase tracking-label text-muted">Brand</h4>
           <div className="grid grid-cols-2 gap-x-5">
-            {BRANDS.map((b) => (
+            {allBrands.map((b) => (
               <BrandRow
                 key={b}
                 label={b}

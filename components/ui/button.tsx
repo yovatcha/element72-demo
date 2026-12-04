@@ -54,7 +54,7 @@ export type ButtonProps = AsButton | AsLink;
 
 function classes(variant: Variant, size: Size, withArrow: boolean, extra?: string) {
   return [
-    "group inline-flex items-center gap-3 rounded-full font-semibold",
+    "motion-button group inline-flex items-center gap-3 rounded-full font-semibold",
     "transition-[transform,background-color,color,border-color] duration-500 ease-brand",
     "active:scale-[0.97] cursor-pointer",
     variant === "ghost" && size === "md" ? ghostPad.md : sizes[size],

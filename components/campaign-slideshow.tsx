@@ -1,0 +1,124 @@
+'use client';
+
+import Image from 'next/image';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { motion, useReducedMotion, type MotionStyle } from 'framer-motion';
+import { PauseIcon, PlayIcon } from '@phosphor-icons/react';
+
+const SLIDES = [
+  {
+    src: '/products/banner-website/Element72%20%E2%80%93%20Sitemap%20%26%20UI%20Mapping%20(Audit).png',
+    alt: 'Outdoor essentials on a mountain overlook, with forested hills in the distance',
+    name: 'Mountain overlook',
+  },
+  {
+    src: '/products/banner-website/ChatGPT%20Image%20Dec%204%2C%202026%2C%2002_21_48%20PM.png',
+    alt: 'Everyday outdoor clothing on a rainy village walk under an umbrella',
+    name: 'Rainy village walk',
+  },
+  {
+    src: '/products/banner-website/ChatGPT%20Image%20Dec%204%2C%202026%2C%2002_31_37%20PM.png',
+    alt: 'Camping gear and equipment on a sunny day at a campsite',
+    name: 'Sunny campsite',
+  },
+];
+
+export function CampaignSlideshow({ children, contentStyle, contentHidden = false }: {
+  children?: ReactNode;
+  contentStyle?: MotionStyle;
+  contentHidden?: boolean;
+}) {
+  const [active, setActive] = useState(0);
+  const [ready, setReady] = useState(() => SLIDES.map(() => false));
+  const [paused, setPaused] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
+  const container = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const onVisibility = () => setTabVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisible(entry.isIntersecting);
+    }, { threshold: 0.1 });
+    if (container.current) observer.observe(container.current);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (paused || focused || !visible || !tabVisible || document.hidden || reducedMotion !== false || !ready.every(Boolean)) return;
+    const timer = setTimeout(() => setActive(index => (index + 1) % SLIDES.length), 8000);
+    return () => clearTimeout(timer);
+  }, [active, paused, focused, visible, tabVisible, reducedMotion, ready]);
+
+  return (
+    <div ref={container} className="absolute inset-0" role="group" aria-roledescription="carousel" aria-label="Element72 campaign photography" data-campaign-slide={active + 1}>
+      {SLIDES.map((slide, index) => (
+        <div
+          key={slide.src}
+          aria-hidden={active !== index}
+          className="campaign-slide absolute inset-0"
+          // Keep the mountain image beneath the second image throughout the fade.
+          style={{ opacity: index === 0 || active === index ? 1 : 0 }}
+        >
+          <Image
+            src={slide.src}
+            alt={slide.alt}
+            fill
+            sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
+            preload={index === 0}
+            loading={index === 0 ? undefined : 'eager'}
+            onLoad={() => setReady(previous => previous[index] ? previous : previous.map((value, i) => i === index || value))}
+            className="object-cover object-[49%_center] md:object-center"
+          />
+        </div>
+      ))}
+      <motion.div
+        className="campaign-copy absolute inset-0 z-10 pointer-events-none"
+        style={contentStyle}
+        inert={contentHidden}
+        aria-hidden={contentHidden ? true : undefined}
+      >
+        <div className="absolute inset-0 flex items-end justify-center px-6 pb-[max(4rem,10dvh)] pt-44 text-center">
+          {children}
+        </div>
+      <div
+        className="campaign-controls pointer-events-auto absolute inset-x-0 bottom-5 flex items-center justify-center gap-2 text-cream"
+        onFocusCapture={() => setFocused(true)}
+        onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
+        aria-label="Campaign slideshow controls"
+      >
+        {SLIDES.map((slide, index) => (
+          <button
+            key={slide.name}
+            type="button"
+            aria-label={`Show ${slide.name}`}
+            aria-pressed={active === index}
+            disabled={!ready[index]}
+            className="grid h-10 w-10 place-items-center rounded-full focus-visible:outline-white disabled:opacity-40"
+            onClick={() => { setActive(index); setPaused(true); }}
+          >
+            <span className={`h-1 w-6 rounded-full transition-opacity duration-500 ${active === index ? 'opacity-100' : 'opacity-40'}`} style={{ backgroundColor: 'currentColor' }}/>
+          </button>
+        ))}
+        <button
+          type="button"
+          aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
+          aria-pressed={paused}
+          disabled={!!reducedMotion}
+          onClick={() => setPaused(value => !value)}
+          className="grid h-10 w-10 place-items-center rounded-full focus-visible:outline-white disabled:opacity-40"
+          title={reducedMotion ? 'Automatic transitions disabled by reduced motion preference' : undefined}
+        >
+          {paused ? <PlayIcon size={16}/> : <PauseIcon size={16}/>}
+        </button>
+      </div>
+      </motion.div>
+    </div>
+  );
+}

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useCart } from "@/lib/cart-store";
 import { useHasMounted } from "@/lib/use-has-mounted";
 import { baht } from "@/lib/format";
+import { PageLoading } from "@/components/page-loading";
 import { Button } from "@/components/ui/button";
 import { CheckIcon, BagIcon } from "@/components/icons";
 
@@ -12,7 +13,7 @@ export function OrderSuccess() {
   const lastOrder = useCart((s) => s.lastOrder);
 
   if (!mounted) {
-    return <div className="wrap min-h-[60vh] pt-[170px]" />;
+    return <PageLoading variant="confirmation" />;
   }
 
   if (!lastOrder) {
@@ -39,9 +40,9 @@ export function OrderSuccess() {
       >
         <CheckIcon />
       </motion.div>
-      <h1 className="mb-4 text-[clamp(2.2rem,4vw,3rem)]">Order confirmed</h1>
+      <h1 className="mb-4 text-[clamp(2.2rem,4vw,3rem)]">Demo order complete</h1>
       <p className="mb-2 text-base text-muted">
-        Thank you — we&apos;re packing your gear. A confirmation has been sent to your email.
+        This completes the prototype purchase flow. No order was sent, no email was delivered and no payment was collected.
       </p>
       <div className="my-[34px] mt-[22px] inline-block rounded-full border border-[var(--hairline)] bg-paper-2 px-[26px] py-3 font-display text-[18px] font-semibold">
         Order {lastOrder.no} · {baht(lastOrder.total)}

@@ -89,7 +89,7 @@ ease       cubic-bezier(.32,.72,0,1)   // all transitions
 ### Type
 - **Display/headings:** Clash Display (self-host via `next/font/local`, `public/fonts/`).
 - **Body/UI:** Plus Jakarta Sans (`next/font/google`).
-- Headings: tight tracking (-0.01em), clamp() sizing. Eyebrow tags: 10px, uppercase, 0.24em tracking, pill.
+- Headings: tight tracking (-0.01em), clamp() sizing. Section markers use `<HangTag code="NA—26">Just Landed</HangTag>` (`components/ui/hang-tag.tsx`) — clipped gear tag with punched eyelet + thread, swings in once. No pill eyebrows. Plain caps labels use `tracking-label` (0.16em); tag descriptors use `tracking-tag` (0.2em).
 
 ### Signature components (replicate from demo)
 - **Floating glass pill nav** — detached from top, `backdrop-blur`, hairline border, cart count badge. Morphing hamburger → full-screen menu on mobile.

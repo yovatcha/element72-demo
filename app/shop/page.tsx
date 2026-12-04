@@ -1,107 +1,17 @@
-import type { Metadata } from "next";
-import { getProducts } from "@/lib/commerce";
-import type { SortOption } from "@/lib/commerce/types";
-import { Eyebrow } from "@/components/ui/eyebrow";
-import { ProductCard } from "@/components/product-card";
-import { Filters, CategoryChips, FilterSheet } from "@/components/filters";
-import { SortSelect } from "@/components/sort-select";
-
-type SearchParams = Promise<{
-  cat?: string;
-  brand?: string | string[];
-  sort?: string;
-  q?: string;
-}>;
-
-function parse(params: Awaited<SearchParams>) {
-  const cat = params.cat ?? "All";
-  const brands = Array.isArray(params.brand)
-    ? params.brand
-    : params.brand
-      ? [params.brand]
-      : [];
-  const sort = (["featured", "low", "high"] as const).includes(
-    params.sort as SortOption,
-  )
-    ? (params.sort as SortOption)
-    : "featured";
-  const q = (params.q ?? "").trim();
-  return { cat, brands, sort, q };
-}
-
-function heading(cat: string, q: string) {
-  if (q) return { eyebrow: "Search", title: `“${q}”` };
-  if (cat === "Sale") return { eyebrow: "On Sale", title: "Season Sale" };
-  if (cat === "All") return { eyebrow: "All Products", title: "The Full Collection" };
-  return { eyebrow: cat, title: cat };
-}
-
-export async function generateMetadata({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}): Promise<Metadata> {
-  const { cat, q } = parse(await searchParams);
-  const { title } = heading(cat, q);
-  if (q) {
-    return {
-      title: `Search: ${q} — Shop`,
-      description: `Search results for “${q}” at Element72 — curated urban outdoor & lifestyle gear, shipped across Thailand.`,
-      alternates: { canonical: `/shop?q=${encodeURIComponent(q)}` },
-      robots: { index: false },
-    };
-  }
-  return {
-    title: `${title} — Shop`,
-    description: `Browse ${title.toLowerCase()} from Element72 — curated urban outdoor & lifestyle gear, shipped across Thailand.`,
-    alternates: { canonical: cat === "All" ? "/shop" : `/shop?cat=${encodeURIComponent(cat)}` },
-  };
-}
-
-export default async function ShopPage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  const { cat, brands, sort, q } = parse(await searchParams);
-  const products = await getProducts({ cat, brands, sort, q });
-  const { eyebrow, title } = heading(cat, q);
-
-  return (
-    <div className="wrap pt-[130px]">
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="mb-9 mt-4 text-[clamp(2.2rem,4vw,3.2rem)]">{title}</h2>
-
-      {/* Mobile: horizontal category chip rail (desktop uses the sidebar) */}
-      <CategoryChips cat={cat} />
-
-      <div className="grid items-start gap-[42px] lg:grid-cols-[248px_1fr]">
-        <Filters cat={cat} brands={brands} />
-
-        <div>
-          <div className="mb-[30px] flex flex-wrap items-center justify-between gap-4">
-            <span className="text-sm text-muted">
-              {products.length} product{products.length !== 1 ? "s" : ""}
-            </span>
-            <div className="flex items-center gap-2.5">
-              <FilterSheet brands={brands} count={products.length} />
-              <SortSelect sort={sort} />
-            </div>
-          </div>
-
-          {products.length ? (
-            <div className="grid grid-cols-2 gap-[22px] lg:grid-cols-3">
-              {products.map((p) => (
-                <ProductCard key={p.id} product={p} sizes="(max-width: 1024px) 50vw, 33vw" />
-              ))}
-            </div>
-          ) : (
-            <div className="py-[60px] text-center text-muted">
-              No products match these filters.
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+import Link from 'next/link';
+import { getProducts } from '@/lib/commerce';
+import type { ProductQuery,SortOption } from '@/lib/commerce';
+import { ProductCard } from '@/components/product-card';
+import { CatalogFilters } from '@/components/catalog-filters';
+import { SortSelect } from '@/components/sort-select';
+import { ACTIVITIES } from '@/lib/catalog';
+export const metadata={title:'Shop the collection',robots:{index:false}};
+export default async function ShopPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
+ const raw=await searchParams; const str=(k:string)=>typeof raw[k]==='string'?raw[k] as string:undefined;
+ const number=(k:string)=>str(k)&&Number.isFinite(Number(str(k)))?Number(str(k)):undefined;
+ const sort:SortOption=str('sort')==='low'?'low':str('sort')==='high'?'high':'featured';
+ const query:ProductQuery={cat:str('cat'),brands:Array.isArray(raw.brand)?raw.brand:str('brand')?[str('brand')!]:[],audience:str('audience'),activity:str('activity'),subcategory:str('subcategory'),collection:str('collection'),q:str('q'),size:str('size'),color:str('color'),min:number('min'),max:number('max'),sort};
+ const [products,all]=await Promise.all([getProducts(query),getProducts()]);
+ const title=query.q?`Results for “${query.q}”`:query.collection==='new'?'New & Trending':query.subcategory??query.audience??ACTIVITIES.find(a=>a.slug===query.activity)?.name??query.brands?.join(', ')??'';
+ return <div className="wrap py-12"><p className="mb-8 text-xs text-muted"><Link href="/">Home</Link> / <Link href="/shop">Shop</Link></p><div className="mb-8 flex flex-wrap items-end justify-between gap-5"><div><p className="mb-3 text-[10px] uppercase tracking-widest text-olive">Selected for your everyday</p><h1 className="text-4xl md:text-5xl">{title||query.cat||'The full collection'}</h1></div><p className="text-xs text-muted">Curated sample catalog · {all.length} products</p></div><CatalogFilters products={all}/><div className="mb-7 flex items-center justify-between"><p className="text-sm" aria-live="polite">{products.length} products</p><SortSelect sort={sort}/></div>{products.length?<div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:grid-cols-4">{products.map(p=><ProductCard key={p.id} product={p}/>)}</div>:<div className="border-b py-20"><h2 className="text-2xl">A different route might help.</h2><p className="my-4 text-muted">No products match this combination in our sample catalog. Try removing a filter.</p><Link href="/shop" className="underline underline-offset-8">Browse all products</Link></div>}</div>
 }

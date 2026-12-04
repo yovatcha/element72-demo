@@ -20,9 +20,10 @@ export function ProductImage({
   priority?: boolean;
   className?: string;
 }) {
-  const [errored, setErrored] = useState(false);
+  const [erroredSrc, setErroredSrc] = useState<string>();
+  const [loadedSrc, setLoadedSrc] = useState<string>();
 
-  if (errored || !src) {
+  if (!src || erroredSrc === src) {
     return (
       <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-paper-3 to-sand p-5 text-center font-display text-[15px] font-semibold tracking-[0.02em] text-olive-deep">
         <span>{label || alt}</span>
@@ -31,6 +32,8 @@ export function ProductImage({
   }
 
   return (
+    <>
+    {loadedSrc !== src && <div className="loading-surface absolute inset-0" aria-hidden="true" data-image-loading />}
     <Image
       src={src}
       alt={alt}
@@ -38,8 +41,10 @@ export function ProductImage({
       sizes={sizes}
       priority={priority}
       referrerPolicy="no-referrer"
-      onError={() => setErrored(true)}
-      className={className}
+      onError={() => setErroredSrc(src)}
+      onLoad={() => setLoadedSrc(src)}
+      className={`${className} transition-[opacity,transform] duration-500 ${loadedSrc === src ? "opacity-100" : "opacity-0"}`}
     />
+    </>
   );
 }

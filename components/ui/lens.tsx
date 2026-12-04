@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useMotionTemplate, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.32, 0.72, 0, 1] as const;
@@ -40,17 +40,22 @@ export const Lens: React.FC<LensProps> = ({
   const isHovering = hovering !== undefined ? hovering : localIsHovering;
   const setIsHovering = setHovering || setLocalIsHovering;
 
-  const [mousePosition, setMousePosition] = useState({ x: 100, y: 100 });
+  const reducedMotion = useReducedMotion();
+  const mouseX = useMotionValue(position.x);
+  const mouseY = useMotionValue(position.y);
+  const origin = useMotionTemplate`${mouseX}px ${mouseY}px`;
+  const mask = useMotionTemplate`radial-gradient(circle ${lensSize / 2}px at ${mouseX}px ${mouseY}px, black 100%, transparent 100%)`;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    setMousePosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    if (isStatic || reducedMotion) return;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    mouseX.set(x);
+    mouseY.set(y);
   };
 
-  const maskFor = (x: number, y: number) =>
-    `radial-gradient(circle ${lensSize / 2}px at ${x}px ${y}px, black 100%, transparent 100%)`;
-
-  const zoomLayer = (x: number, y: number) => (
+  const zoomLayer = () => (
     <motion.div
       initial={{ opacity: 0, scale: 0.58 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -58,20 +63,20 @@ export const Lens: React.FC<LensProps> = ({
       transition={{ duration: 0.3, ease: EASE }}
       className="absolute inset-0 z-50 overflow-hidden"
       style={{
-        maskImage: maskFor(x, y),
-        WebkitMaskImage: maskFor(x, y),
-        transformOrigin: `${x}px ${y}px`,
+        maskImage: mask,
+        WebkitMaskImage: mask,
+        transformOrigin: origin,
       }}
     >
-      <div
+      <motion.div
         className="absolute inset-0"
         style={{
           transform: `scale(${zoomFactor})`,
-          transformOrigin: `${x}px ${y}px`,
+          transformOrigin: origin,
         }}
       >
         {children}
-      </div>
+      </motion.div>
     </motion.div>
   );
 
@@ -79,17 +84,17 @@ export const Lens: React.FC<LensProps> = ({
     <div
       ref={containerRef}
       className={cn("relative overflow-hidden", className)}
-      onMouseEnter={() => setIsHovering(true)}
+      onMouseEnter={event => { handleMouseMove(event); if (!reducedMotion) setIsHovering(true); }}
       onMouseLeave={() => setIsHovering(false)}
       onMouseMove={handleMouseMove}
     >
       {children}
 
       {isStatic ? (
-        zoomLayer(position.x, position.y)
+        zoomLayer()
       ) : (
         <AnimatePresence>
-          {isHovering && zoomLayer(mousePosition.x, mousePosition.y)}
+          {isHovering && !reducedMotion && zoomLayer()}
         </AnimatePresence>
       )}
     </div>

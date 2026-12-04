@@ -22,6 +22,12 @@ export type Product = {
   colors: string[];
   sizes: string[];
   desc: string;
+  audiences?: string[];
+  activities?: string[];
+  collections?: string[];
+  subcategory?: string;
+  sourceUrl?: string;
+  unavailableSizes?: string[]; // Demonstration inventory only.
 };
 
 export type CartLine = {
@@ -38,6 +44,14 @@ export type ProductQuery = {
   cat?: string; // category | "All" | "Sale"
   brands?: string[];
   sort?: SortOption;
+  audience?: string;
+  activity?: string;
+  subcategory?: string;
+  collection?: string;
+  size?: string;
+  color?: string;
+  min?: number;
+  max?: number;
   q?: string; // free-text search over name / brand / category
 };
 

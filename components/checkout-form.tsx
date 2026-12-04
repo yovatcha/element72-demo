@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCart, cartTotals } from "@/lib/cart-store";
 import { useHasMounted } from "@/lib/use-has-mounted";
 import { baht } from "@/lib/format";
+import { PageLoading } from "@/components/page-loading";
 import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/ui/product-image";
 import { BagIcon } from "@/components/icons";
@@ -15,20 +16,24 @@ type Pay = "promptpay" | "card" | "cod";
 export function CheckoutForm() {
   const router = useRouter();
   const mounted = useHasMounted();
+  const [delivery, setDelivery] = useState("standard");
   const [pay, setPay] = useState<Pay>("promptpay");
   const lines = useCart((s) => s.lines);
   const placeOrder = useCart((s) => s.placeOrder);
 
-  const { subtotal, shipping, total } = cartTotals(lines);
+  const { subtotal, shipping: standardShipping } = cartTotals(lines);
+  const shipping = delivery === "express" ? 180 : standardShipping;
+  const total = subtotal + shipping;
 
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     placeOrder(total);
     router.push("/order/success");
   };
 
   // Avoid hydration mismatch — cart state is client-only.
   if (!mounted) {
-    return <div className="wrap min-h-[60vh] pt-[130px]" />;
+    return <PageLoading variant="checkout" />;
   }
 
   if (!lines.length) {
@@ -48,7 +53,7 @@ export function CheckoutForm() {
   }
 
   return (
-    <div className="wrap pb-[90px] pt-[130px]">
+    <form onSubmit={handlePlaceOrder} className="wrap pb-[90px] pt-[130px]">
       <div className="mb-5 flex items-center gap-2 text-[13px] text-muted">
         <Link href="/" className="hover:text-ink">
           Home
@@ -66,51 +71,51 @@ export function CheckoutForm() {
               <input
                 type="email"
                 placeholder="you@email.com"
-                defaultValue="your@gmail.com"
+                required
                 className={inputCls}
               />
             </Field>
             <Field label="Phone number">
-              <input placeholder="08X-XXX-XXXX" className={inputCls} />
+              <input required type="tel" pattern="[+0-9 ()-]{8,20}" placeholder="Phone number" className={inputCls} />
             </Field>
           </Card>
 
           <Card num={2} title="Shipping address">
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <Field label="First name">
-                <input placeholder="First name" className={inputCls} />
+                <input required placeholder="First name" className={inputCls} />
               </Field>
               <Field label="Last name">
-                <input placeholder="Last name" className={inputCls} />
+                <input required placeholder="Last name" className={inputCls} />
               </Field>
             </div>
             <Field label="Address">
-              <input placeholder="House no., street, building" className={inputCls} />
+              <input required placeholder="House no., street, building" className={inputCls} />
             </Field>
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-              <Field label="District (เขต/อำเภอ)">
-                <input placeholder="District" className={inputCls} />
+              <Field label="District">
+                <input required placeholder="District" className={inputCls} />
               </Field>
-              <Field label="Province (จังหวัด)">
-                <input placeholder="Bangkok" className={inputCls} />
+              <Field label="Province">
+                <input required placeholder="Bangkok" className={inputCls} />
               </Field>
               <Field label="Postal code">
-                <input placeholder="10XXX" className={inputCls} />
+                <input required inputMode="numeric" pattern="[0-9]{5}" placeholder="Postal code" className={inputCls} />
               </Field>
             </div>
           </Card>
 
-          <Card num={3} title="Delivery">
-            <PayOpt active>
+          <Card num={3} title="Delivery — illustrative rates">
+            <PayOpt active={delivery === "standard"} onClick={() => setDelivery("standard")}>
               <div>
                 <div className="text-[14.5px] font-semibold">
-                  Standard — Kerry / Flash Express
+                  Standard — demo delivery
                 </div>
                 <div className="mt-0.5 text-[12.5px] text-muted">2–4 business days</div>
               </div>
               <span className={tagCls}>{shipping ? baht(shipping) : "FREE"}</span>
             </PayOpt>
-            <PayOpt>
+            <PayOpt active={delivery === "express"} onClick={() => setDelivery("express")}>
               <div>
                 <div className="text-[14.5px] font-semibold">
                   Express — next day (BKK metro)
@@ -141,10 +146,9 @@ export function CheckoutForm() {
                   }}
                 />
                 <div>
-                  <div className="mb-1.5 font-semibold">Scan to pay {baht(total)}</div>
+                  <div className="mb-1.5 font-semibold">Demo total {baht(total)}</div>
                   <div className="text-[13px] text-muted">
-                    Open your bank app, scan the QR, and confirm. Your order is reserved for
-                    15 minutes.
+                    Preview only. No QR payment is generated and no payment is collected.
                   </div>
                 </div>
               </div>
@@ -153,7 +157,7 @@ export function CheckoutForm() {
               <div>
                 <div className="text-[14.5px] font-semibold">Credit / Debit card</div>
                 <div className="mt-0.5 text-[12.5px] text-muted">
-                  Visa, Mastercard, JCB — secured by Opn
+                  Visa, Mastercard, JCB — demo selection
                 </div>
               </div>
             </PayOpt>
@@ -202,15 +206,15 @@ export function CheckoutForm() {
             <span>Total</span>
             <span>{baht(total)}</span>
           </div>
-          <Button variant="rust" size="block" withArrow onClick={handlePlaceOrder}>
-            Place Order
+          <Button variant="rust" size="block" withArrow type="submit">
+            Place Demo Order
           </Button>
           <p className="mt-3.5 text-center text-xs text-cream/50">
             Secure checkout · This is a concept demo — no payment is taken.
           </p>
         </div>
       </div>
-    </div>
+    </form>
   );
 }
 
@@ -262,9 +266,12 @@ function PayOpt({
   children: React.ReactNode;
 }) {
   return (
-    <div
+    <button
+      type="button"
+      role="radio"
+      aria-checked={active}
       onClick={onClick}
-      className={`mb-3 flex items-center gap-3.5 rounded-[14px] border p-[16px_18px] transition-all duration-[350ms] ease-brand ${
+      className={`mb-3 flex w-full items-center gap-3.5 rounded-[14px] text-left border p-[16px_18px] transition-all duration-[350ms] ease-brand ${
         onClick ? "cursor-pointer" : ""
       } ${active ? "border-olive bg-olive/5" : "border-[var(--hairline)]"}`}
     >
@@ -276,6 +283,6 @@ function PayOpt({
         {active && <span className="absolute inset-[4px] rounded-full bg-olive" />}
       </span>
       {children}
-    </div>
+    </button>
   );
 }

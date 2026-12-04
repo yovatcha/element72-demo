@@ -12,6 +12,9 @@ export {
   getProduct,
   getRelatedProducts,
   getAllSlugs,
+  getCategories,
+  getBrands,
+  getMarqueeBrands,
 } from "./mock";
 
 export type {

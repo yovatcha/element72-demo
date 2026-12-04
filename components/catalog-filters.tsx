@@ -1,0 +1,12 @@
+'use client';
+import { useTransition } from 'react';
+import { usePathname,useRouter,useSearchParams } from 'next/navigation';
+import type { Product } from '@/lib/commerce';
+import { ACTIVITIES } from '@/lib/catalog';
+export function CatalogFilters({products}:{products:Product[]}){
+ const [pending,startTransition]=useTransition();
+ const params=useSearchParams(),router=useRouter(),pathname=usePathname();
+ function update(key:string,value:string){const next=new URLSearchParams(params);next.delete(key);if(value)next.set(key,value);startTransition(()=>router.push(`${pathname}?${next.toString()}`,{scroll:false}));}
+ const selects=[['cat','Category',[...new Set(products.map(p=>p.cat))]],['brand','Brand',[...new Set(products.map(p=>p.brand))].sort()],['size','Size',[...new Set(products.flatMap(p=>p.sizes))].sort()],['color','Color',[...new Set(products.flatMap(p=>p.colors))].sort()],['activity','Activity',ACTIVITIES.map(a=>a.slug)]] as const;
+ return <div className="mb-8 border-y py-5" aria-busy={pending}><p className="mb-3 min-h-4 text-xs text-olive" role="status">{pending ? "Updating your selection…" : ""}</p><div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-7">{selects.map(([key,label,options])=><label key={key} className="flex min-w-0 flex-col gap-2 text-xs">{label}<select className="w-full border bg-cream p-2" value={params.get(key)??''} onChange={e=>update(key,e.target.value)}><option value="">All {label.toLowerCase()}s</option>{options.map(v=><option value={v} key={v}>{key==='activity'?ACTIVITIES.find(a=>a.slug===v)?.name:v}</option>)}</select></label>)}{['min','max'].map(key=><label key={key} className="flex flex-col gap-2 text-xs">{key==='min'?'Min price (THB)':'Max price (THB)'}<input key={params.toString()} type="number" min="0" defaultValue={params.get(key)??''} onBlur={e=>update(key,e.target.value)} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}} className="w-full border bg-cream p-2"/></label>)}</div><div className="mt-4 flex flex-wrap items-center gap-3">{[...params].filter(([k])=>k!=='sort').map(([key,value])=><button key={key+value} onClick={()=>update(key,'')} className="rounded-full bg-paper-2 px-3 py-1 text-xs" aria-label={`Remove ${key}: ${value}`}>{key}: {value} ×</button>)}{params.size>0&&<button onClick={()=>startTransition(()=>router.push(pathname))} className="text-xs underline">Clear all</button>}</div></div>
+}
