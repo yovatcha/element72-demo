@@ -21,6 +21,11 @@ const SLIDES = [
     alt: 'Camping gear and equipment on a sunny day at a campsite',
     name: 'Sunny campsite',
   },
+  {
+    src: '/products/banner-website/ChatGPT%20Image%20Dec%204%2C%202026%2C%2003_19_47%20PM.png',
+    alt: 'Hikers on a mountain trail with a view of a valley below',
+    name: 'Hiking in the mountains',
+  }
 ];
 
 export function CampaignSlideshow({ children, contentStyle, contentHidden = false }: {
