@@ -8,28 +8,28 @@ import { PauseIcon, PlayIcon } from '@phosphor-icons/react';
 const SLIDES = [
   {
     src: '/products/banner-website/ChatGPT%20Image%20Dec%204%2C%202026%2C%2004_18_21%20PM.png',
-    alt: 'Outdoor essentials on a mountain overlook, with forested hills in the distance',
-    name: 'Mountain overlook',
+    alt: 'A hiker in olive pants and a patterned shirt steps onto a mossy rock in a cedar forest, KEEN boots filling the foreground',
+    name: 'Cedar forest step',
   },
   {
     src: '/products/banner-website/ChatGPT%20Image%20Dec%204%2C%202026%2C%2002_21_48%20PM.png',
-    alt: 'Everyday outdoor clothing on a rainy village walk under an umbrella',
+    alt: 'A man in a black jacket and olive pants walks a wet village road under a black umbrella, with wooden houses and misty hills behind him',
     name: 'Rainy village walk',
   },
   {
-    src: '/products/banner-website/Element72%20%E2%80%93%20Sitemap%20%26%20UI%20Mapping%20(Audit).png',
-    alt: 'Outdoor essentials on a mountain overlook, with forested hills in the distance',
-    name: 'Mountain overlook',
+    src: '/products/banner-website/ChatGPT%20Image%20Dec%204%2C%202026%2C%2004_32_18%20PM.png',
+    alt: 'A man in a cream tee, navy shorts, and sunglasses strides across rocks on a dry grassy hillside under a clear blue sky',
+    name: 'Dry hillside stride',
   },
   {
     src: '/products/banner-website/ChatGPT%20Image%20Dec%204%2C%202026%2C%2003_19_47%20PM.png',
-    alt: 'Hikers on a mountain trail with a view of a valley below',
-    name: 'Hiking in the mountains',
+    alt: 'Two hikers laugh together on a wildflower trail, with a forested mountainside rising behind them',
+    name: 'Wildflower trail',
   },
   {
     src: '/products/banner-website/ChatGPT%20Image%20Dec%204%2C%202026%2C%2002_31_37%20PM.png',
-    alt: 'Camping gear and equipment on a sunny day at a campsite',
-    name: 'Sunny campsite',
+    alt: 'A family laughs around a lantern at a nighttime campsite, with a glowing tent in the pine forest behind them',
+    name: 'Night camp',
   }
 ];
 
@@ -69,38 +69,38 @@ export function CampaignSlideshow({ children, contentStyle, contentHidden = fals
   return (
     <div ref={container} className="absolute inset-0" role="group" aria-roledescription="carousel" aria-label="Element72 campaign photography" data-campaign-slide={active + 1}>
       <div className="absolute inset-0 isolate">
-      {SLIDES.map((slide, index) => (
-        <div
-          key={slide.src}
-          aria-hidden={active !== index}
-          className="campaign-slide absolute inset-0"
-          onContextMenu={event => event.preventDefault()}
-          onDragStart={event => event.preventDefault()}
-          onCopy={event => event.preventDefault()}
-          // Fade the incoming image over an opaque outgoing image, in either direction.
-          style={{
-            opacity: active === index || previous === index ? 1 : 0,
-            zIndex: active === index ? 1 : 0,
-            transition: active === index ? undefined : 'none',
-          }}
-          onTransitionEnd={event => {
-            if (event.target !== event.currentTarget || event.propertyName !== 'opacity') return;
-            setSlide(current => current.active === index ? { ...current, previous: null } : current);
-          }}
-        >
-          <Image
-            src={slide.src}
-            alt={slide.alt}
-            fill
-            draggable={false}
-            sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
-            preload={index === 0}
-            loading={index === 0 ? undefined : 'eager'}
-            onLoad={() => setReady(previous => previous[index] ? previous : previous.map((value, i) => i === index || value))}
-            className="pointer-events-none object-cover object-[49%_center] md:object-center"
-          />
-        </div>
-      ))}
+        {SLIDES.map((slide, index) => (
+          <div
+            key={slide.src}
+            aria-hidden={active !== index}
+            className="campaign-slide absolute inset-0"
+            onContextMenu={event => event.preventDefault()}
+            onDragStart={event => event.preventDefault()}
+            onCopy={event => event.preventDefault()}
+            // Fade the incoming image over an opaque outgoing image, in either direction.
+            style={{
+              opacity: active === index || previous === index ? 1 : 0,
+              zIndex: active === index ? 1 : 0,
+              transition: active === index ? undefined : 'none',
+            }}
+            onTransitionEnd={event => {
+              if (event.target !== event.currentTarget || event.propertyName !== 'opacity') return;
+              setSlide(current => current.active === index ? { ...current, previous: null } : current);
+            }}
+          >
+            <Image
+              src={slide.src}
+              alt={slide.alt}
+              fill
+              draggable={false}
+              sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
+              preload={index === 0}
+              loading={index === 0 ? undefined : 'eager'}
+              onLoad={() => setReady(previous => previous[index] ? previous : previous.map((value, i) => i === index || value))}
+              className="pointer-events-none object-cover object-[49%_center] md:object-center"
+            />
+          </div>
+        ))}
       </div>
       <motion.div
         className="campaign-copy absolute inset-0 z-10 pointer-events-none"
