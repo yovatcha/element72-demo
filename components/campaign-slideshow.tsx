@@ -17,14 +17,14 @@ const SLIDES = [
     name: 'Rainy village walk',
   },
   {
-    src: '/products/banner-website/ChatGPT%20Image%20Dec%204%2C%202026%2C%2002_31_37%20PM.png',
-    alt: 'Camping gear and equipment on a sunny day at a campsite',
-    name: 'Sunny campsite',
-  },
-  {
     src: '/products/banner-website/ChatGPT%20Image%20Dec%204%2C%202026%2C%2003_19_47%20PM.png',
     alt: 'Hikers on a mountain trail with a view of a valley below',
     name: 'Hiking in the mountains',
+  },
+  {
+    src: '/products/banner-website/ChatGPT%20Image%20Dec%204%2C%202026%2C%2002_31_37%20PM.png',
+    alt: 'Camping gear and equipment on a sunny day at a campsite',
+    name: 'Sunny campsite',
   }
 ];
 
@@ -68,6 +68,9 @@ export function CampaignSlideshow({ children, contentStyle, contentHidden = fals
           key={slide.src}
           aria-hidden={active !== index}
           className="campaign-slide absolute inset-0"
+          onContextMenu={event => event.preventDefault()}
+          onDragStart={event => event.preventDefault()}
+          onCopy={event => event.preventDefault()}
           // Keep the mountain image beneath the second image throughout the fade.
           style={{ opacity: index === 0 || active === index ? 1 : 0 }}
         >
@@ -75,11 +78,12 @@ export function CampaignSlideshow({ children, contentStyle, contentHidden = fals
             src={slide.src}
             alt={slide.alt}
             fill
+            draggable={false}
             sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
             preload={index === 0}
             loading={index === 0 ? undefined : 'eager'}
             onLoad={() => setReady(previous => previous[index] ? previous : previous.map((value, i) => i === index || value))}
-            className="object-cover object-[49%_center] md:object-center"
+            className="pointer-events-none object-cover object-[49%_center] md:object-center"
           />
         </div>
       ))}

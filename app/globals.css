@@ -340,7 +340,13 @@ body { min-width: 0; width: 100%; }
  .campaign-link:hover svg { transform: none; }
 }
 
-.campaign-slide { transition: opacity 2800ms cubic-bezier(.45, 0, .55, 1); }
+/* Discourage casual image saving while keeping the hero links and controls usable. */
+.campaign-slide {
+ -webkit-touch-callout: none;
+ -webkit-user-select: none;
+ user-select: none;
+ transition: opacity 2800ms cubic-bezier(.45, 0, .55, 1);
+}
 @media (prefers-reduced-motion: reduce) {
  .campaign-slide { transition: none; }
 }
