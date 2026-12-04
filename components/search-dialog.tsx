@@ -124,7 +124,7 @@ export function SearchDialog({
             placeholder="Search products, brands…"
             aria-label="Search products"
             autoComplete="off"
-            className="w-full bg-transparent font-display text-[clamp(1.35rem,5vw,2rem)] font-semibold text-ink placeholder:text-muted/60 focus:outline-none"
+            className="w-full bg-transparent font-display text-[clamp(1.35rem,5vw,2rem)] font-semibold text-ink placeholder:text-muted/60 focus:outline-none!"
           />
           <button
             onClick={close}

@@ -1,9 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRightIcon } from '@phosphor-icons/react';
+import { GearTagLink } from './ui/gear-tag-link';
 import { CampaignSlideshow } from './campaign-slideshow';
 
 export function CampaignHero() {
@@ -36,13 +35,12 @@ export function CampaignHero() {
         <div className="relative w-full">
           <h1
             id="home-hero-title"
-            className="mx-auto max-w-6xl text-[36px] font-semibold leading-[1.08] tracking-[-.035em] md:text-[clamp(44px,4.5vw,64px)]"
+            className="font-heading mx-auto max-w-6xl text-[36px] font-semibold leading-[1.08] tracking-[-.035em] md:text-[clamp(44px,4.5vw,64px)]"
           >
             A little city.<span className="block sm:inline"> A little wild.</span>
           </h1>
-          <div className="mt-7 flex justify-center gap-8 md:mt-9 md:gap-10">
-            <Link href="/shop?audience=Men" className="campaign-link pointer-events-auto inline-flex items-center gap-2 py-2 text-base font-semibold md:text-lg">Men <ArrowRightIcon size={23}/></Link>
-            <Link href="/shop?audience=Women" className="campaign-link pointer-events-auto inline-flex items-center gap-2 py-2 text-base font-semibold md:text-lg">Women <ArrowRightIcon size={23}/></Link>
+          <div className="mt-7 flex flex-col items-center gap-4 md:mt-9 md:flex-row md:justify-center md:gap-8">
+            <GearTagLink href="/shop" code="EL72—26" label="Welcome to Element72" ariaLabel="Welcome to Element72, shop now" />
           </div>
         </div>
         </CampaignSlideshow>

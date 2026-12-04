@@ -331,15 +331,6 @@ body { min-width: 0; width: 100%; }
 .site-header[data-transparent="true"] button:hover:not(:disabled) { color: var(--color-cream); }
 .site-header[data-transparent="true"] :focus-visible,
 .campaign-hero :focus-visible { outline-color: var(--color-cream); }
-.campaign-link { text-underline-offset: 8px; text-decoration: underline transparent; }
-@media (hover: hover) and (pointer: fine) {
- .campaign-link:hover { text-decoration-color: currentColor; }
- .campaign-link:hover svg { transform: translateX(4px); }
-}
-@media (prefers-reduced-motion: reduce) {
- .campaign-link:hover svg { transform: none; }
-}
-
 /* Discourage casual image saving while keeping the hero links and controls usable. */
 .campaign-slide {
  -webkit-touch-callout: none;
