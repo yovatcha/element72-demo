@@ -34,3 +34,40 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Element72 product import
+
+The storefront combines the original samples in `data/products.ts`,
+`data/curated-products.json`, and the additional source products in
+`data/imported-products.json`. Imported images are checked into
+`public/products/imported/`, so browsing the catalog does not contact the source
+website. Brand pages, search, filters, and product pages use this combined list.
+
+Run the bounded importer with Python 3.9+ and curl (no Python packages needed):
+
+```bash
+npm run catalog:import
+# Explicitly add one product from another brand:
+npm run catalog:import -- --brands 'Snow Peak'
+npm run catalog:check
+```
+
+The checked-in addition is limited to 10 products with one image each. By default,
+the importer targets one product per brand across those same 10 brands and saves
+one image per product. Twenty source brands can be selected with `--brands`. It
+prefers different model names, skips duplicates and invalid/missing prices or
+apparel sizes, pauses between requests, and retries failed downloads. Existing
+imported products count toward `--per-brand`; rerunning the same command does not
+append duplicates or refresh existing records. Increase the target only when more
+products are wanted; `--max-images` explicitly controls gallery size.
+HTML and staged image downloads are cached under `/tmp/element72-import-cache`;
+use `--cache` with a fresh directory when fresh source responses are needed.
+
+`data/element72-import-report.json` records each original listing URL, product ID,
+import time, image source URL, local image path, and any skipped requests. Product
+names, THB prices, descriptions, and configurable size labels come from the source.
+Categories and activities are assigned locally. Colors come from source options
+or the product title; `As pictured` means no explicit color label was found.
+Simple products use their title's size suffix, when present, or `One Size`.
+This is a catalog snapshot. Checkout and inventory remain the existing demo flow;
+prices and availability are not synchronized with the live store.

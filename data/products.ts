@@ -1,4 +1,5 @@
 import curated from "./curated-products.json";
+import imported from "./imported-products.json";
 import type { Product } from "@/lib/commerce/types";
 
 // Locally-hosted product imagery under /public (no remotePatterns needed)
@@ -182,4 +183,4 @@ export const PRODUCTS: Product[] = BASE_PRODUCTS.map<Product>(p => ({
  subcategory: p.cat==='Footwear'?'Sandals':p.cat==='Clothing'?(p.name.includes('Jacket')?'Outerwear':p.name.includes('Short')?'Pants & Shorts':'Tops'):p.cat==='Outdoor Gear'?'Camp Furniture':p.cat==='Drinkware'?'Bottles':p.cat,
  activities: p.cat==='Outdoor Gear'?['camping']:p.cat==='Footwear'?['water-beach','travel-city']:p.cat==='Bags'?['travel-city','cycling-commute']:p.cat==='Drinkware'?['camping','travel-city','water-beach']:['travel-city','camping'],
  collections: p.badge==='New'?['new']:[],
-})).concat(curated as Product[]);
+})).concat(curated as Product[], imported as Product[]);

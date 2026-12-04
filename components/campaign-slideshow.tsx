@@ -7,7 +7,7 @@ import { PauseIcon, PlayIcon } from '@phosphor-icons/react';
 
 const SLIDES = [
   {
-    src: '/products/banner-website/Element72%20%E2%80%93%20Sitemap%20%26%20UI%20Mapping%20(Audit).png',
+    src: '/products/banner-website/ChatGPT%20Image%20Dec%204%2C%202026%2C%2004_18_21%20PM.png',
     alt: 'Outdoor essentials on a mountain overlook, with forested hills in the distance',
     name: 'Mountain overlook',
   },
@@ -15,6 +15,11 @@ const SLIDES = [
     src: '/products/banner-website/ChatGPT%20Image%20Dec%204%2C%202026%2C%2002_21_48%20PM.png',
     alt: 'Everyday outdoor clothing on a rainy village walk under an umbrella',
     name: 'Rainy village walk',
+  },
+  {
+    src: '/products/banner-website/Element72%20%E2%80%93%20Sitemap%20%26%20UI%20Mapping%20(Audit).png',
+    alt: 'Outdoor essentials on a mountain overlook, with forested hills in the distance',
+    name: 'Mountain overlook',
   },
   {
     src: '/products/banner-website/ChatGPT%20Image%20Dec%204%2C%202026%2C%2003_19_47%20PM.png',
@@ -33,7 +38,7 @@ export function CampaignSlideshow({ children, contentStyle, contentHidden = fals
   contentStyle?: MotionStyle;
   contentHidden?: boolean;
 }) {
-  const [active, setActive] = useState(0);
+  const [{ active, previous }, setSlide] = useState<{ active: number; previous: number | null }>({ active: 0, previous: null });
   const [ready, setReady] = useState(() => SLIDES.map(() => false));
   const [paused, setPaused] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -57,12 +62,13 @@ export function CampaignSlideshow({ children, contentStyle, contentHidden = fals
 
   useEffect(() => {
     if (paused || focused || !visible || !tabVisible || document.hidden || reducedMotion !== false || !ready.every(Boolean)) return;
-    const timer = setTimeout(() => setActive(index => (index + 1) % SLIDES.length), 8000);
+    const timer = setTimeout(() => setSlide(current => ({ active: (current.active + 1) % SLIDES.length, previous: current.active })), 5000);
     return () => clearTimeout(timer);
   }, [active, paused, focused, visible, tabVisible, reducedMotion, ready]);
 
   return (
     <div ref={container} className="absolute inset-0" role="group" aria-roledescription="carousel" aria-label="Element72 campaign photography" data-campaign-slide={active + 1}>
+      <div className="absolute inset-0 isolate">
       {SLIDES.map((slide, index) => (
         <div
           key={slide.src}
@@ -71,8 +77,16 @@ export function CampaignSlideshow({ children, contentStyle, contentHidden = fals
           onContextMenu={event => event.preventDefault()}
           onDragStart={event => event.preventDefault()}
           onCopy={event => event.preventDefault()}
-          // Keep the mountain image beneath the second image throughout the fade.
-          style={{ opacity: index === 0 || active === index ? 1 : 0 }}
+          // Fade the incoming image over an opaque outgoing image, in either direction.
+          style={{
+            opacity: active === index || previous === index ? 1 : 0,
+            zIndex: active === index ? 1 : 0,
+            transition: active === index ? undefined : 'none',
+          }}
+          onTransitionEnd={event => {
+            if (event.target !== event.currentTarget || event.propertyName !== 'opacity') return;
+            setSlide(current => current.active === index ? { ...current, previous: null } : current);
+          }}
         >
           <Image
             src={slide.src}
@@ -87,6 +101,7 @@ export function CampaignSlideshow({ children, contentStyle, contentHidden = fals
           />
         </div>
       ))}
+      </div>
       <motion.div
         className="campaign-copy absolute inset-0 z-10 pointer-events-none"
         style={contentStyle}
@@ -104,13 +119,16 @@ export function CampaignSlideshow({ children, contentStyle, contentHidden = fals
       >
         {SLIDES.map((slide, index) => (
           <button
-            key={slide.name}
+            key={slide.src}
             type="button"
             aria-label={`Show ${slide.name}`}
             aria-pressed={active === index}
             disabled={!ready[index]}
             className="grid h-10 w-10 place-items-center rounded-full focus-visible:outline-white disabled:opacity-40"
-            onClick={() => { setActive(index); setPaused(true); }}
+            onClick={() => {
+              setSlide(current => current.active === index ? current : { active: index, previous: current.active });
+              setPaused(true);
+            }}
           >
             <span className={`h-1 w-6 rounded-full transition-opacity duration-500 ${active === index ? 'opacity-100' : 'opacity-40'}`} style={{ backgroundColor: 'currentColor' }}/>
           </button>

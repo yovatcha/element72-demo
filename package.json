@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "catalog:import": "python3 scripts/import-element72.py",
+    "catalog:check": "python3 scripts/check-element72-import.py"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
