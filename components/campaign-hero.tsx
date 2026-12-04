@@ -1,9 +1,34 @@
 'use client';
 
+import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { GearTagLink } from './ui/gear-tag-link';
+import { ArrowRightIcon } from '@phosphor-icons/react';
 import { CampaignSlideshow } from './campaign-slideshow';
+
+// Plain text CTA: a hairline draws in under the label on hover and the arrow nudges forward.
+function HeroTextLink({ href, children }: { href: string; children: string }) {
+  return (
+    <Link
+      href={href}
+      className="group pointer-events-auto inline-flex items-center gap-2.5 py-2 font-heading text-lg font-semibold tracking-[-.01em] text-cream focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream md:text-xl"
+    >
+      <span className="relative">
+        {children}
+        <span
+          aria-hidden
+          className="absolute inset-x-0 -bottom-1.5 h-px origin-left scale-x-0 bg-cream transition-transform duration-500 ease-brand group-hover:scale-x-100 motion-reduce:transition-none"
+        />
+      </span>
+      <ArrowRightIcon
+        aria-hidden
+        size={18}
+        weight="light"
+        className="motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-brand motion-safe:group-hover:translate-x-1"
+      />
+    </Link>
+  );
+}
 
 export function CampaignHero() {
   const stage = useRef<HTMLElement>(null);
@@ -39,8 +64,9 @@ export function CampaignHero() {
           >
             A little city.<span className="block sm:inline"> A little wild.</span>
           </h1>
-          <div className="mt-7 flex flex-col items-center gap-4 md:mt-9 md:flex-row md:justify-center md:gap-8">
-            <GearTagLink href="/shop" code="EL72—26" label="Welcome to Element72" ariaLabel="Welcome to Element72, shop now" />
+          <div className="mt-7 flex flex-col items-center gap-3 md:mt-9 md:flex-row md:justify-center md:gap-10">
+            <HeroTextLink href="/shop">Shop the collection</HeroTextLink>
+            <HeroTextLink href="/activities">Explore activities</HeroTextLink>
           </div>
         </div>
         </CampaignSlideshow>
