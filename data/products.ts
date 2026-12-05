@@ -29,6 +29,7 @@ const BASE_PRODUCTS: Product[] = [
     img: "/products/curated/yeti_whsl_studio_drinkware_silo_40oz_straw_navy_1_.jpg",
     colors: ["Navy", "Charcoal", "White"],
     sizes: ["One Size"],
+    highlights: ["Holds 40 oz", "Keeps drinks cold"],
     desc: "Double-wall vacuum insulation keeps 40 oz ice-cold all day. The straw cap and chug spout fit most cup holders — built for the commute and the campsite alike.",
   },
   {
@@ -63,6 +64,7 @@ const BASE_PRODUCTS: Product[] = [
     badge: "Sale",
     colors: ["Duck Camo"],
     sizes: ["25L"],
+    highlights: ["Holds 25 L", "Padded laptop sleeve"],
     desc: "The pack that started it all, in a limited duck-camo finish. A 25L drawstring main compartment, vintage-inspired buckle, and padded laptop sleeve. Built in durable recycled nylon.",
   },
   {
@@ -75,6 +77,7 @@ const BASE_PRODUCTS: Product[] = [
     img: "/products/curated/m-1031741_1_.jpg",
     colors: ["Abbey Stone", "Black"],
     sizes: ["US7", "US8", "US9", "US10", "US11"],
+    highlights: ["Made for water", "Grip on slick rocks"],
     desc: "A next-generation hybrid sandal engineered for serious water terrain. Luftcell PU midsole for all-day cushioning and a multi-directional lug outsole for grip on slick rock.",
   },
   {
@@ -99,6 +102,7 @@ const BASE_PRODUCTS: Product[] = [
     img: "/products/curated/moonlite_reclining_camp_chair_black_pearl_1.jpg",
     colors: ["Black Pearl"],
     sizes: ["One Size"],
+    highlights: ["Reclines", "Packs down small"],
     desc: "A backcountry recliner that packs down small. Adjustable recline lets you lean back and watch the stars, while the suspended seat keeps you comfortable on any terrain.",
   },
   {

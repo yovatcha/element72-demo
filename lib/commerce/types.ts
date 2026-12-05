@@ -22,6 +22,7 @@ export type Product = {
   colors: string[];
   sizes: string[];
   desc: string;
+  highlights?: readonly [string, string];
   audiences?: string[];
   activities?: string[];
   collections?: string[];

@@ -55,7 +55,7 @@ export default async function RootLayout({
         <BrandSplash />
         <div id="storefront" className="flex min-h-[100dvh] flex-col">
         <Nav searchIndex={searchIndex} items={navigation(products)} />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 bg-white">{children}</main>
         <Footer />
         <CartDrawer />
         </div>
